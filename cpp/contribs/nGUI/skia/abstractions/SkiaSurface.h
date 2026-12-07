@@ -25,6 +25,7 @@ public:
     void Reset() override
     {
         if (!m_skSurface) return;
+        m_canvasWrapper.SetSkCanvas(nullptr);
         m_skSurface.reset();
     }
 

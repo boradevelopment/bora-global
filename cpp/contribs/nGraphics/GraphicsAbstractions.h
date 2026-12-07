@@ -782,6 +782,7 @@ class IGraphicsDevice {
 public:
     virtual ~IGraphicsDevice() = default;
 
+    virtual Extent2D GetSurfaceExtent() = 0;
     virtual const char* GetAPIName() const = 0;
     virtual uint32_t GetAPIVersion() const = 0;
     virtual bool IsFeatureSupported(const std::string& feature) const = 0;

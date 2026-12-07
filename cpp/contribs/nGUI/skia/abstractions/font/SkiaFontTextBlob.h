@@ -54,7 +54,7 @@ public:
         @return            SkTextBlob constructed from one run
     */
     explicit SkiaFontTextBlob(const void* text, size_t byteLength, const IGUIFont* font,
-    TextEncoding encoding = TextEncoding::kUTF8)
+    UXTextEncoding encoding = UXTextEncoding::kUTF8)
     {
         auto skEncoding = static_cast<SkTextEncoding>(encoding);
         blob_ = SkTextBlob::MakeFromText(text, byteLength, *((SkFont*)font->GetNativeHandle()), skEncoding);
@@ -78,7 +78,7 @@ public:
         @return         SkTextBlob constructed from one run
     */
     explicit SkiaFontTextBlob(const char* string, const IGUIFont* font,
-                             TextEncoding encoding = TextEncoding::kUTF8) : SkiaFontTextBlob(string, string ? strlen(string) : 0, font, encoding)
+                             UXTextEncoding encoding = UXTextEncoding::kUTF8) : SkiaFontTextBlob(string, string ? strlen(string) : 0, font, encoding)
     {
         auto skEncoding = static_cast<SkTextEncoding>(encoding);
         blob_ = SkTextBlob::MakeFromText(string, strlen(string), *((SkFont*)font->GetNativeHandle()), skEncoding);
@@ -99,7 +99,7 @@ public:
     explicit SkiaFontTextBlob(const void* text, size_t byteLength,
                               std::span<const float> xpos, float constY,
                               const IGUIFont* font,
-                              TextEncoding encoding = TextEncoding::kUTF8)
+                              UXTextEncoding encoding = UXTextEncoding::kUTF8)
     {
         auto skEncoding = static_cast<SkTextEncoding>(encoding);
         blob_ = SkTextBlob::MakeFromPosTextH(text, byteLength, SkSpan(xpos.data(), xpos.size()), constY, *((SkFont*)font->GetNativeHandle()), skEncoding);
@@ -118,7 +118,7 @@ public:
      */
     explicit SkiaFontTextBlob(const void* text, size_t byteLength,
                              std::span<const Vec2> pos, const IGUIFont* font,
-                             TextEncoding encoding = TextEncoding::kUTF8)
+                             UXTextEncoding encoding = UXTextEncoding::kUTF8)
     {
         auto skEncoding = static_cast<SkTextEncoding>(encoding);
         auto currentFont = *((SkFont*)font->GetNativeHandle());

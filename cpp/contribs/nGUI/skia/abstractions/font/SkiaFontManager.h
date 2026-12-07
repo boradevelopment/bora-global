@@ -46,6 +46,17 @@ public:
 #endif
     }
 
+    ~SkiaFontManager() override
+    {
+#ifdef WIN32
+
+#elif defined(__APPLE__)
+
+#elif defined(__linux__)
+        FcFini();
+#endif
+    }
+
     ResourceHandle<IGUIFont> getFont(const char* family,
              int size,
              GUIFontStyle style) override
@@ -59,8 +70,7 @@ public:
 
         ResourceHandle<IGUIFont> font = new SkiaFont(tf, static_cast<SkScalar>(size));
         font->setEdging(IGUIFont::Edging::SubpixelAntiAlias);
-        font->setHinting(FontHinting::kFull);
-
+        font->setHinting(UXFontHinting::kFull);
 
         return font;
     };
@@ -86,12 +96,12 @@ public:
         return nullptr;
     };
 
-    ResourceHandle<IGUIFontTextBlob> createTextBlob(const void* text, size_t byteLength, const IGUIFont* font, TextEncoding encoding = TextEncoding::kUTF8) override
+    ResourceHandle<IGUIFontTextBlob> createTextBlob(const void* text, size_t byteLength, const IGUIFont* font, UXTextEncoding encoding = UXTextEncoding::kUTF8) override
     {
         return new SkiaFontTextBlob(text, byteLength, font, encoding);
     }
 
-    ResourceHandle<IGUIFontTextBlob> createTextBlob(const char* string, const IGUIFont* font, TextEncoding encoding = TextEncoding::kUTF8) override
+    ResourceHandle<IGUIFontTextBlob> createTextBlob(const char* string, const IGUIFont* font, UXTextEncoding encoding = UXTextEncoding::kUTF8) override
     {
         return new SkiaFontTextBlob(string, font, encoding);
     }

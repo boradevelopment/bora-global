@@ -23,7 +23,10 @@ public:
         : m_Font(std::make_unique<SkFont>(font))
     {}
 
-    ~SkiaFont() override = default;
+    ~SkiaFont() override
+  {
+      m_Font.reset();
+  }
 
     // --- Comparison ---
     bool operator==(const IGUIFont& font) const override {
@@ -55,11 +58,11 @@ public:
         m_Font->setEdging(static_cast<SkFont::Edging>(edging));
     }
 
-    void setHinting(FontHinting hintingLevel) override {
+    void setHinting(UXFontHinting hintingLevel) override {
         m_Font->setHinting(static_cast<SkFontHinting>(hintingLevel));
     }
-    [[nodiscard]] FontHinting getHinting() const override {
-        return static_cast<FontHinting>(m_Font->getHinting());
+    [[nodiscard]] UXFontHinting getHinting() const override {
+        return static_cast<UXFontHinting>(m_Font->getHinting());
     }
 
     // --- Metrics & Parameters ---
@@ -88,7 +91,7 @@ public:
     void setSkewX(float skewX) override { m_Font->setSkewX(static_cast<SkScalar>(skewX)); }
 
     // --- Text & Glyph Conversion ---
-    size_t textToGlyphs(const void* text, size_t byteLength, TextEncoding encoding,
+    size_t textToGlyphs(const void* text, size_t byteLength, UXTextEncoding encoding,
                         std::span<uint16_t> glyphs) const override {
         auto skEncoding = static_cast<SkTextEncoding>(encoding);
         return m_Font->textToGlyphs(text, byteLength, skEncoding,
@@ -105,7 +108,7 @@ public:
     }
 
     // --- Measurement & Layout ---
-    float measureText(const void* text, size_t byteLength, TextEncoding encoding,
+    float measureText(const void* text, size_t byteLength, UXTextEncoding encoding,
                       UXRect* bounds, const GUIPaint* paint) const override {
         auto skEncoding = static_cast<SkTextEncoding>(encoding);
         SkRect skBounds;

@@ -23,6 +23,16 @@ public:
     virtual IGUISurface* createFrameSurface(const UXRect& rect, ResourceHandle<ITexture> texture = nullptr) = 0;
     virtual IGUISurface* createFrameSurface(ResourceHandle<ITexture> texture = nullptr) = 0;
     virtual IGUISurface* getLastFrameSurface() = 0;
+
+    virtual void onMouseMove(const Vec2& /*pos*/) const = 0;
+    virtual void onMouseClick(const Vec2& /*pos*/, int /*button*/) const = 0;
+    virtual void onMouseRelease(const Vec2& /*pos*/, int /*button*/) const = 0;
+    virtual void onMouseLeave() const = 0;
+    virtual void onKeyPress(int /*keyCode*/) const = 0;
+
+    virtual void updateElements(float dt) const = 0;
+    virtual void renderElements() const = 0;
+
     // virtual void draw() = 0;
     virtual bool isCPU() = 0;
     virtual void endframe() = 0;

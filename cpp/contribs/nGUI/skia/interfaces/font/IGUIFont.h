@@ -19,14 +19,14 @@ struct GUIFontMetrics;
 // template <typename T>
 // class ResourceHandle;
 
-enum class TextEncoding {
+enum class UXTextEncoding {
     kUTF8,
     kUTF16,
     kUTF32,
     kGlyphID
 };
 
-enum class FontHinting {
+enum class UXFontHinting {
     kNone,
     kSlight,
     kNormal,
@@ -65,8 +65,8 @@ public:
     // Hints & Edging
     [[nodiscard]] virtual Edging getEdging() const = 0;
     virtual void setEdging(Edging edging) = 0;
-    virtual void setHinting(FontHinting hintingLevel) = 0;
-    [[nodiscard]] virtual FontHinting getHinting() const = 0;
+    virtual void setHinting(UXFontHinting hintingLevel) = 0;
+    [[nodiscard]] virtual UXFontHinting getHinting() const = 0;
 
     // Metrics & Parameters
     [[nodiscard]] virtual IGUIFontTypeface* getTypeface() const = 0;
@@ -83,23 +83,23 @@ public:
     virtual void setSkewX(float skewX) = 0;
 
     // Text & Glyph Conversion
-    virtual size_t textToGlyphs(const void* text, size_t byteLength, TextEncoding encoding,
+    virtual size_t textToGlyphs(const void* text, size_t byteLength, UXTextEncoding encoding,
                                 std::span<uint16_t> glyphs) const = 0;
 
     virtual uint16_t unicharToGlyph(int32_t uni) const = 0;
     virtual void unicharsToGlyphs(std::span<const int32_t> src, std::span<uint16_t> dst) const = 0;
 
-    virtual size_t countText(const void* text, size_t byteLength, TextEncoding encoding) const {
+    virtual size_t countText(const void* text, size_t byteLength, UXTextEncoding encoding) const {
         return this->textToGlyphs(text, byteLength, encoding, {});
     }
 
     // Measurement & Layout
-    virtual float measureText(const void* text, size_t byteLength, TextEncoding encoding,
+    virtual float measureText(const void* text, size_t byteLength, UXTextEncoding encoding,
                               UXRect* bounds = nullptr) const {
         return this->measureText(text, byteLength, encoding, bounds, nullptr);
     }
 
-    virtual float measureText(const void* text, size_t byteLength, TextEncoding encoding,
+    virtual float measureText(const void* text, size_t byteLength, UXTextEncoding encoding,
                               UXRect* bounds, const GUIPaint* paint) const = 0;
 
     virtual void getWidthsBounds(std::span<const uint16_t> glyphs, std::span<float> widths, 

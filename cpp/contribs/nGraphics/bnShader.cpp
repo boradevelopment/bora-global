@@ -89,6 +89,7 @@ TextureFormat DeduceFormat(const spirv_cross::SPIRType& type) {
             case 2: return TextureFormat::RG32_Float;
             case 3: return TextureFormat::RGBA32_Float; // pack RGB into RGBA32
             case 4: return TextureFormat::RGBA32_Float;
+            default: return TextureFormat::R32_Float;
             }
             break;
 
@@ -99,11 +100,13 @@ TextureFormat DeduceFormat(const spirv_cross::SPIRType& type) {
             case 2: return TextureFormat::RG32_Float; // not perfect, but map to closest
             case 3:
             case 4: return TextureFormat::RGBA32_Float;
+            default: return TextureFormat::R16_UNorm;;
             }
             break;
 
         case Base::Boolean:
             return TextureFormat::R16_UNorm; // store as 16-bit UNORM internally
+        default: return TextureFormat::R32_Float;
         }
     }
 
@@ -160,6 +163,7 @@ ResourceHandle<BinaryShaderResult> bnShader::GetBinary(GraphicsChoice type)
         memcpy(result->data.data(), source.data(), result->size);
         break;
     }
+    default: break;
     }
 
     return result;

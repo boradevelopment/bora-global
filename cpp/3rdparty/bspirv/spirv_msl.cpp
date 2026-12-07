@@ -20,7 +20,8 @@
  *  1. The Apache License, Version 2.0, found at <http://www.apache.org/licenses/LICENSE-2.0>, or
  *  2. The MIT License, found at <http://opensource.org/licenses/MIT>.
  */
-
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-this-capture" // fix for intensive warnings
 #include "spirv_msl.hpp"
 #include "GLSL.std.450.h"
 
@@ -20167,3 +20168,4 @@ string CompilerMSL::additional_fixed_sample_mask_str() const
 #endif
 	return print_buffer;
 }
+#pragma GCC diagnostic pop

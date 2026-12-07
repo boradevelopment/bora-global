@@ -1,8 +1,12 @@
 // Apart of the BORA Runtime Source which uses the TAOSU License
 // Check LICENSE.md for more information regarding the BORA license.
 #include "CPUInfo.h"
+
+#include <cstring>
 #ifdef _WIN64
 #include <sysinfoapi.h>
+#elif defined(__linux__)
+#include <sys/utsname.h>
 #endif
 
 const char* CPUInfo::getArchitectureSuffix()
@@ -22,6 +26,24 @@ const char* CPUInfo::getArchitectureSuffix()
     default:
         return ""; // unknown
     }
+#elif defined(__linux__)
+    utsname info{};
+    if (uname(&info) != 0)
+    {
+        return "";
+    }
+
+    if (std::strcmp(info.machine, "x86_64") == 0 || std::strcmp(info.machine, "amd64") == 0)
+    {
+        return "x64";
+    }
+    if (std::strcmp(info.machine, "aarch64") == 0 || std::strcmp(info.machine, "arm64") == 0)
+    {
+        return "arm64";
+    }
+    return "";
+#else
+    return "";
 #endif
 }
 
@@ -42,5 +64,23 @@ const wchar_t* CPUInfo::getArchitectureSuffixW()
     default:
         return L""; // unknown
     }
+#elif defined(__linux__)
+    utsname info{};
+    if (uname(&info) != 0)
+    {
+        return L"";
+    }
+
+    if (std::strcmp(info.machine, "x86_64") == 0 || std::strcmp(info.machine, "amd64") == 0)
+    {
+        return L"x64";
+    }
+    if (std::strcmp(info.machine, "aarch64") == 0 || std::strcmp(info.machine, "arm64") == 0)
+    {
+        return L"arm64";
+    }
+    return L"";
+#else
+    return L"";
 #endif
 }

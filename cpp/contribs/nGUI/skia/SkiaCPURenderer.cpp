@@ -188,7 +188,106 @@ IGUISurface* SkiaCPURenderer::createFrameSurface(const UXRect& rect, ResourceHan
 
 void SkiaCPURenderer::finalizeResources()
 {
+    if (engine)
+    {
+        auto graphics = window->graphics;
+        auto commandList = graphics->makeAdvanced();
 
+        graphics->ReleaseInputLayout(&inputLayout);
+        graphics->ReleaseShader(&vertexShader);
+        graphics->ReleaseShader(&fragmentShader);
+        graphics->ReleaseSamplerState(&samplerState);
+        graphics->ReleaseBlenderState(&blending);
+        graphics->ReleaseRasterizerState(&rast);
+
+        commandList->ReleaseDescriptorSetLayout(&dSetLayout);
+        for (CPUSurfaceData& cpuSurface : lastFrameSurfaces)
+        {
+            destroySurface(cpuSurface);
+        }
+        for (CPUSurfaceData& cpuSurface : surfaces)
+        {
+            destroySurface(cpuSurface);
+        }
+    }
+}
+
+void SkiaCPURenderer::onMouseMove(const Vec2& position) const {
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->onMouseMove(position);
+            }
+        }
+    }
+}
+
+void SkiaCPURenderer::onMouseClick(const Vec2& position, int button) const {
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->onMouseClick(position, button);
+            }
+        }
+    }
+}
+
+void SkiaCPURenderer::onMouseRelease(const Vec2& position, int button) const {
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->onMouseRelease(position, button);
+            }
+        }
+    }
+}
+
+void SkiaCPURenderer::onMouseLeave() const
+{
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->onMouseLeave();
+            }
+        }
+    }
+}
+
+void SkiaCPURenderer::onKeyPress(int button) const {
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->onKeyPress(button);
+            }
+        }
+    }
+}
+
+void SkiaCPURenderer::updateElements(float dt) const {
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->updateAll(dt);
+            }
+        }
+    }
+}
+
+void SkiaCPURenderer::renderElements() const {
+    for (auto renderer : surfaces)
+    {
+        if (renderer.uxSurface){
+            if (auto* canvas = renderer.uxSurface->GetCanvas()) {
+                canvas->renderAll();
+            }
+        }
+    }
 }
 
 void SkiaCPURenderer::endframe()
@@ -316,28 +415,7 @@ void SkiaCPURenderer::destroySurface(CPUSurfaceData& cpuSurface)
 }
 SkiaCPURenderer::~SkiaCPURenderer()
 {
-    if (engine)
-    {
-        auto graphics = window->graphics;
-        auto commandList = graphics->makeAdvanced();
 
-        graphics->ReleaseInputLayout(&inputLayout);
-        graphics->ReleaseShader(&vertexShader);
-        graphics->ReleaseShader(&fragmentShader);
-        graphics->ReleaseSamplerState(&samplerState);
-        graphics->ReleaseBlenderState(&blending);
-        graphics->ReleaseRasterizerState(&rast);
-
-        commandList->ReleaseDescriptorSetLayout(&dSetLayout);
-        for (CPUSurfaceData& cpuSurface : lastFrameSurfaces)
-        {
-            destroySurface(cpuSurface);
-        }
-        for (CPUSurfaceData& cpuSurface : surfaces)
-        {
-            destroySurface(cpuSurface);
-        }
-    }
 }
 
 #endif

@@ -379,7 +379,7 @@ bool V2Header::writeV2HeaderToFile(const V2Header& header, FILE* outputFile, std
     fseek(outputFile, strlen(wstringToUtf8(this->warn).c_str()), SEEK_SET);
 
     // Overwrite with actual start/end
-    fprintf(outputFile, "#%020lld$%020lld\n", headerStart, headerEnd);
+    fprintf(outputFile, "#%020ld$%020ld\n", headerStart, headerEnd);
 
     fclose(outputFile);
 

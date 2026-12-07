@@ -40,7 +40,7 @@ namespace std {
 class SkiaVKRenderer : public IGUIRenderer {
 public:
     SkiaVKRenderer(sk_sp<GrDirectContext> context, bnGraphicsVK* engine);
-    ~SkiaVKRenderer();
+    ~SkiaVKRenderer() override;
     sk_sp<SkSurface> CreateSurfaceFromTexture(ITexture* texture);
     void Flush();
     IGUISurface* createFrameSurface(const UXRect& rect, ResourceHandle<ITexture> texture) override;
@@ -50,11 +50,19 @@ public:
     {
         return false;
     };
+
+    void onMouseMove(const Vec2& position) const override;
+    void onMouseClick(const Vec2& position, int button) const override;
+    void onMouseRelease(const Vec2& pos, int button) const override;
+    void onMouseLeave() const override;
+    void onKeyPress(int keyCode) const override;
+
+    void updateElements(float dt) const override;
+    void renderElements() const override;
+
     void endframe() override;
-    void finalizeResources() override {};
+    void finalizeResources() override;
     void OnResize() override;
-
-
 private:
     std::vector<VulkanSurface> surfaces;
     std::mutex m_mutex;

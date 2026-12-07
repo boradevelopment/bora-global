@@ -26,6 +26,11 @@ class ResourceHandle : public IResourceHandle {
 public:
     ResourceStatus status = ResourceStatus::NOTHING;
 
+    // ~ResourceHandle() override
+    // {
+    //     ResourceHandle<T>::Release();
+    // }
+
     ResourceHandle() : resource(nullptr), prevResource(nullptr), owned(true) {
 
     }
@@ -82,17 +87,17 @@ public:
     }
 
     void Invalidate() {
-        status = DESTROYED;
-        if (resource) {
+        if (resource && this->owned) {
+            status = DESTROYED;
             delete resource;
-            resource = nullptr;
         }
+        resource = nullptr;
     }
 
 
     void Release() override {
-        status = DESTROYED;
-        if (resource) {
+        if (resource && this->owned) {
+            status = DESTROYED;
             if constexpr (!std::is_same_v<std::remove_cv_t<T>, void*>)
             {
                 delete resource;

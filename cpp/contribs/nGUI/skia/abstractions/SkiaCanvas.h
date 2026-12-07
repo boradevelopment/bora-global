@@ -77,10 +77,12 @@ public:
         m_skCanvas->drawTextBlob((SkTextBlob*)blob->GetNativeHandle(), point.x, point.y, ToSkPaint(paint));
     }
 
-    void DrawTextString(std::string_view text, Vec2 pos, float fontSize, const GUIPaint& paint) override {
+    void DrawTextString(std::string_view text, IGUIFont* font, Vec2 pos, const GUIPaint& paint) override {
         if (!m_skCanvas) return;
-        SkFont font(nullptr, fontSize);
-        m_skCanvas->drawSimpleText(text.data(), text.size(), SkTextEncoding::kUTF8, pos.x, pos.y, font, ToSkPaint(paint));
+        if (!font || !font->GetNativeHandle()) return;
+        auto* skFont = static_cast<SkFont*>(font->GetNativeHandle());
+
+        m_skCanvas->drawSimpleText(text.data(), text.size(), SkTextEncoding::kUTF8, pos.x, pos.y, *skFont, ToSkPaint(paint));
     }
 
     void ClipRect(const UXRect& rect, bool antiAlias) override {

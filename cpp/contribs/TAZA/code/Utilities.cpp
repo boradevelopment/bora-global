@@ -146,7 +146,7 @@ std::string getMiddleSubstring(std::string myString, size_t startPos, size_t end
 
 }
 void getFilesInDirectory(const std::string& directoryPath, const std::string& basePath, std::vector<std::string>& fileNames, bool recursive) {
-    fs::path rootPath = fs::u8path(directoryPath);
+    fs::path rootPath = fs::path(directoryPath);
 
     if (!fs::exists(rootPath) || !fs::is_directory(rootPath)) {
         std::cerr << "Error opening directory: " << directoryPath << std::endl;
@@ -157,12 +157,12 @@ void getFilesInDirectory(const std::string& directoryPath, const std::string& ba
         if (!entry.is_regular_file())
             return;
 
-        fs::path fullPath = entry.path();
+        const fs::path& fullPath = entry.path();
         fs::path relativePath = fs::relative(fullPath, rootPath);
 
         std::string combinedPath = basePath.empty()
                                    ? relativePath.generic_string()
-                                   : (fs::u8path(basePath) / relativePath).generic_string();
+                                   : (fs::path(basePath) / relativePath).generic_string();
 
         fileNames.push_back(combinedPath);
     };

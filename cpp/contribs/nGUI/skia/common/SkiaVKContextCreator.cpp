@@ -48,6 +48,8 @@ sk_sp<GrDirectContext> SkiaVKContextCreator::createContextFromWindow(const bnWin
     vkContext.fVkExtensions = skExtensions;
     extensions.emplace(window->configuration->id, skExtensions);
 
-    return GrDirectContexts::MakeVulkan(vkContext);
+    auto context = GrDirectContexts::MakeVulkan(vkContext);
+    delete skExtensions;
+    return context;
 }
 #endif

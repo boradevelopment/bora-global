@@ -12,6 +12,9 @@ struct Color4f
     float red = 0, green = 0, blue = 0;
     float alpha = 1;
 
+    Color4f()
+    = default;
+
     Color4f(float red, float green, float blue, float alpha = 1) : red(red), green(green), blue(blue), alpha(alpha)
     {
         if (this->red > 1) this->red = this->red / 255;
@@ -46,7 +49,7 @@ typedef struct UXRect {
         return {left, top, GetWidth(), GetHeight()};
     }
 
-    constexpr void FromXYWH(float& x, float& y, float& w, float& h) const {
+    constexpr void SetXYWH(float& x, float& y, float& w, float& h) const {
         x = left;
         y = top;
         w = GetWidth();

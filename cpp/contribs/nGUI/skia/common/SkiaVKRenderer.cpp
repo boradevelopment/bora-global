@@ -94,6 +94,12 @@ IGUISurface* SkiaVKRenderer::createFrameSurface(const UXRect& rect, ResourceHand
         if (!texture && existingRect.GetWidth() >= localRect.GetWidth() &&
           existingRect.GetHeight() >= localRect.GetHeight() && backBuffer == cachedSurface.buffer) // reuse swapchain but make sure the images are the same
         {
+            if (cachedSurface.isSwapchain && backBuffer->explicitLayout != ImageLayout::RenderTarget)
+            {
+                auto copyCmd = engine->BeginSingleTimeCommands(engine->copyPool);
+                copyCmd->PipelineBarrier(backBuffer, ImageLayout::RenderTarget, ImageAccessLayout::Write, ImageAccessLayout::Write);
+                engine->EndSingleTimeCommands(copyCmd);
+            }
             return cachedSurface.uxSurface.get();
         }
     }
@@ -173,6 +179,84 @@ IGUISurface* SkiaVKRenderer::getLastFrameSurface() {
     return (surface && surface->GetNativeHandle()) ? surface : nullptr;
 }
 
+void SkiaVKRenderer::onMouseMove(const Vec2& position) const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->onMouseMove(position);
+            }
+        }
+    }
+}
+
+void SkiaVKRenderer::onMouseClick(const Vec2& position, int button) const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->onMouseClick(position, button);
+            }
+        }
+    }
+}
+
+void SkiaVKRenderer::onMouseRelease(const Vec2& position, int button) const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->onMouseRelease(position, button);
+            }
+        }
+    }
+}
+
+void SkiaVKRenderer::onMouseLeave() const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->onMouseLeave();
+            }
+        }
+    }
+}
+
+
+void SkiaVKRenderer::onKeyPress(int button) const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->onKeyPress(button);
+            }
+        }
+    }
+}
+
+void SkiaVKRenderer::updateElements(float dt) const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->updateAll(dt);
+            }
+        }
+    }
+}
+
+void SkiaVKRenderer::renderElements() const {
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& surface : renderer->surfaces) {
+            if (auto* canvas = surface.uxSurface->GetCanvas()) {
+                canvas->renderAll();
+            }
+        }
+    }
+}
+
 void SkiaVKRenderer::endframe()
 {
     std::lock_guard<std::mutex> lock(globalMutex);
@@ -183,7 +267,7 @@ void SkiaVKRenderer::endframe()
             if (auto* canvas = surface.uxSurface->GetCanvas()) {
                 canvas->Restore();
             }
-            swapchainUsed = surface.isSwapchain;
+            if (!swapchainUsed) swapchainUsed = surface.isSwapchain;
         }
     }
 
@@ -191,16 +275,19 @@ void SkiaVKRenderer::endframe()
         context->flushAndSubmit();
     }
 
-    if (swapchainUsed)
+    if (swapchainUsed && engine)
     {
-        auto cmd = engine->BeginSingleTimeCommands(engine->copyPool);
-        cmd->PipelineBarrier(
-            engine->GetSwapchainImage(),
-            ImageLayout::Present,
-            ImageAccessLayout::Present,
-            ImageAccessLayout::Present
-        );
-        engine->EndSingleTimeCommands(cmd);
+        auto* swapImg = engine->GetSwapchainImage();
+        if (swapImg && swapImg->explicitLayout != ImageLayout::Present) {
+            auto cmd = engine->BeginSingleTimeCommands(engine->copyPool);
+            cmd->PipelineBarrier(
+                swapImg,
+                ImageLayout::Present,
+                ImageAccessLayout::Present,
+                ImageAccessLayout::Present
+            );
+            engine->EndSingleTimeCommands(cmd);
+        }
     }
 }
 
@@ -227,14 +314,37 @@ void SkiaVKRenderer::endframe()
 //     }
 // }
 
-void SkiaVKRenderer::OnResize() {
+void SkiaVKRenderer::finalizeResources()
+{
     std::lock_guard<std::mutex> lock(m_mutex);
-
-    surfaces.clear();
 
     if (context) {
         context->flushAndSubmit(GrSyncCpu::kYes);
-        context->purgeUnlockedResources(GrPurgeResourceOptions::kAllResources);
+    }
+
+    for (auto& entry : surfaces) {
+        if (entry.uxSurface) {
+            entry.uxSurface->Reset();
+        }
+    }
+    surfaces.clear();
+}
+
+void SkiaVKRenderer::OnResize() {
+    std::lock_guard<std::mutex> lock(m_mutex);
+
+    for (auto renderer : activeRenderers)
+    {
+        for (auto& entry : renderer->surfaces) {
+            if (entry.uxSurface) {
+                entry.uxSurface->Reset();
+            }
+        }
+        renderer->surfaces.clear();
+        if (renderer->context) {
+            renderer->context->flushAndSubmit(GrSyncCpu::kYes);
+            renderer->context->purgeUnlockedResources(GrPurgeResourceOptions::kAllResources);
+        }
     }
 }
 #endif

@@ -20,6 +20,8 @@
  *  1. The Apache License, Version 2.0, found at <http://www.apache.org/licenses/LICENSE-2.0>, or
  *  2. The MIT License, found at <http://opensource.org/licenses/MIT>.
  */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-this-capture"
 
 #include "spirv_glsl.hpp"
 #include "GLSL.std.450.h"
@@ -19582,3 +19584,4 @@ std::string CompilerGLSL::format_double(double value) const
 	return convert_to_string(value, current_locale_radix_character);
 }
 
+#pragma GCC diagnostic pop

@@ -18,9 +18,21 @@ class bnWindow;
 
 class GUIRoot {
 public:
+
+
     GUIRoot(bnWindow* window) : window(window)
     {
     };
+
+    void shutdownContext()
+    {
+        windowRenderers.clear();
+        if (auto context = GPUContextManager::getGaneshContextForWindow(window))
+        {
+            context->releaseResourcesAndAbandonContext();
+            context.reset();
+        }
+    }
 
     // Creates a basic CPU renderer, all managed on the CPU.
     static IGUIRenderer* createCPURenderer()
@@ -29,8 +41,6 @@ public:
     }
 
     IGUIRenderer* createGPURenderer();
-
-
 private:
     bnWindow* window;
     std::shared_ptr<IGUIRenderer> defaultCPURenderer = nullptr;

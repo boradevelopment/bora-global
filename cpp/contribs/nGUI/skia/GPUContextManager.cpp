@@ -18,8 +18,9 @@ sk_sp<GrDirectContext> GPUContextManager::getGaneshHeadlessContext() {
 sk_sp<GrDirectContext> GPUContextManager::getGaneshContextForWindow(const bnWindow *window) {
     if (!window) return nullptr;
 
-    if (windowContexts[window->handle]) {
-        return windowContexts[window->handle];
+    auto it = windowContexts.find(window->handle);
+    if (it != windowContexts.end()) {
+        return it->second;
     }
 
 #ifdef WIN32

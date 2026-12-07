@@ -49,10 +49,19 @@ public:
     {
         return true;
     };
+
+    void onMouseMove(const Vec2& position) const override;
+    void onMouseClick(const Vec2& position, int button) const override;
+    void onMouseRelease(const Vec2& pos, int button) const override;
+    void onMouseLeave() const override;
+    void onKeyPress(int keyCode) const override;
+
+    void updateElements(float dt) const override;
+    void renderElements() const override;
+
     void finalizeResources() override;
     void OnResize() override {};
     void endframe() override;
-
 private:
 
     void destroySurface(CPUSurfaceData& cpuSurface);
